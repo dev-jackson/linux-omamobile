@@ -26,6 +26,8 @@
 
 struct msm_mdss_data {
 	u32 reg_bus_bw;
+	/* offset of an interface the bootloader leaves scanning, if it has to be stopped by hand */
+	u32 boot_intf;
 };
 
 struct msm_mdss {
@@ -362,6 +364,30 @@ static int mdp5_mdss_parse_clock(struct platform_device *pdev, struct clk_bulk_d
 	return num_clocks;
 }
 
+static int msm_mdss_stop_boot_intf(struct platform_device *pdev, u32 offset)
+{
+	struct resource *res;
+	void __iomem *intf;
+
+	res = platform_get_resource_byname(pdev, IORESOURCE_MEM, "mdss");
+	if (!res)
+		return -EINVAL;
+
+	intf = ioremap(res->start + offset, 0x4);
+	if (!intf)
+		return -ENOMEM;
+
+	/* The timing engine stops at the end of the frame, give it two at 60 Hz */
+	if (readl(intf)) {
+		writel(0, intf);
+		msleep(40);
+	}
+
+	iounmap(intf);
+
+	return 0;
+}
+
 static struct msm_mdss *msm_mdss_init(struct platform_device *pdev, bool is_mdp5)
 {
 	const struct msm_mdss_data *mdss_data;
@@ -386,6 +412,12 @@ static struct msm_mdss *msm_mdss_init(struct platform_device *pdev, bool is_mdp5
 		return ERR_PTR(-EINVAL);
 
 	msm_mdss->reg_bus_bw = mdss_data->reg_bus_bw;
+
+	if (mdss_data->boot_intf) {
+		ret = msm_mdss_stop_boot_intf(pdev, mdss_data->boot_intf);
+		if (ret)
+			return ERR_PTR(ret);
+	}
 
 	msm_mdss->mmio = devm_platform_ioremap_resource_byname(pdev, is_mdp5 ? "mdss_phys" : "mdss");
 	if (IS_ERR(msm_mdss->mmio))
@@ -524,6 +556,11 @@ static const struct msm_mdss_data data_153k6 = {
 	.reg_bus_bw = 153600,
 };
 
+static const struct msm_mdss_data data_sm6450 = {
+	.reg_bus_bw = 74000,
+	.boot_intf = 0x36000,
+};
+
 static const struct of_device_id mdss_dt_match[] = {
 	{ .compatible = "qcom,mdss", .data = &data_153k6 },
 	{ .compatible = "qcom,eliza-mdss", .data = &data_57k },
@@ -550,6 +587,7 @@ static const struct of_device_id mdss_dt_match[] = {
 	{ .compatible = "qcom,sm8150-mdss", .data = &data_76k8 },
 	{ .compatible = "qcom,sm8250-mdss", .data = &data_76k8 },
 	{ .compatible = "qcom,sm8350-mdss", .data = &data_74k },
+	{ .compatible = "qcom,sm6450-mdss", .data = &data_sm6450 },
 	{ .compatible = "qcom,sm8450-mdss", .data = &data_74k },
 	{ .compatible = "qcom,sm8550-mdss", .data = &data_57k },
 	{ .compatible = "qcom,sm8650-mdss", .data = &data_57k },
