@@ -115,6 +115,7 @@ properties:
               - qcom,shikra-smmu-500
               - qcom,sm6115-smmu-500
               - qcom,sm6125-smmu-500
+              - qcom,sm6450-smmu-500
               - qcom,sm8150-smmu-500
               - qcom,sm8250-smmu-500
               - qcom,sm8350-smmu-500
@@ -516,7 +517,9 @@ allOf:
       properties:
         compatible:
           items:
-            - const: qcom,sm8450-smmu-500
+            - enum:
+                - qcom,sm6450-smmu-500
+                - qcom,sm8450-smmu-500
             - const: qcom,adreno-smmu
             - const: qcom,smmu-500
             - const: arm,mmu-500
