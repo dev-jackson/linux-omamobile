@@ -76,6 +76,7 @@ static struct pm8xxx_regs pmi632_regs = {
  * @speed: speed of vibration set from userland
  * @active: state of vibrator
  * @level: level of vibration to set in the chip
+ * @max_mv: highest drive voltage allowed, in mV
  * @reg_vib_drv: regs->drv_addr register value
  */
 struct pm8xxx_vib {
@@ -88,6 +89,7 @@ struct pm8xxx_vib {
 	unsigned int drv2_addr;
 	int speed;
 	int level;
+	int max_mv;
 	bool active;
 	u8  reg_vib_drv;
 };
@@ -154,6 +156,7 @@ static void pm8xxx_work_handler(struct work_struct *work)
 		vib->active = true;
 		vib->level = VIB_MIN_LEVEL_mV(vib);
 		vib->level += mult_frac(VIB_MAX_LEVELS(vib), vib->speed, MAX_FF_SPEED);
+		vib->level = min(vib->level, vib->max_mv);
 	} else {
 		vib->active = false;
 		vib->level = VIB_MIN_LEVEL_mV(vib);
@@ -230,6 +233,13 @@ static int pm8xxx_vib_probe(struct platform_device *pdev)
 	vib->enable_addr = reg_base + regs->enable_offset;
 	vib->drv_addr = reg_base + regs->drv_offset;
 	vib->drv2_addr = reg_base + regs->drv2_offset;
+
+	vib->max_mv = VIB_MAX_LEVEL_mV(vib) + VIB_PER_STEP_mV(vib);
+	if (!device_property_read_u32(&pdev->dev, "qcom,vib-max-microvolt", &val)) {
+		if (val / 1000 < VIB_MIN_LEVEL_mV(vib))
+			return dev_err_probe(&pdev->dev, -EINVAL, "Maximum voltage too low\n");
+		vib->max_mv = min_t(u32, val / 1000, vib->max_mv);
+	}
 
 	/* operate in manual mode */
 	error = regmap_read(vib->regmap, vib->drv_addr, &val);
