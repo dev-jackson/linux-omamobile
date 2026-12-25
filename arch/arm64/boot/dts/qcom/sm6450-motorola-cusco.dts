@@ -48,6 +48,32 @@
 };
 
 / {
+	pmic-glink {
+		compatible = "qcom,sm6450-pmic-glink", "qcom,pmic-glink";
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		connector@0 {
+			compatible = "usb-c-connector";
+			reg = <0>;
+			power-role = "dual";
+			data-role = "dual";
+
+			ports {
+				#address-cells = <1>;
+				#size-cells = <0>;
+
+				port@0 {
+					reg = <0>;
+
+					pmic_glink_hs_in: endpoint {
+						remote-endpoint = <&usb_hs_out>;
+					};
+				};
+			};
+		};
+	};
+
 	gpio-keys {
 		compatible = "gpio-keys";
 		pinctrl-0 = <&vol_up_n>;
@@ -216,8 +242,16 @@
 &usb {
 	qcom,select-utmi-as-pipe-clk;
 	maximum-speed = "high-speed";
-	dr_mode = "peripheral";
+	dr_mode = "otg";
+	usb-role-switch;
+	role-switch-default-mode = "peripheral";
 	status = "okay";
+
+	port {
+		usb_hs_out: endpoint {
+			remote-endpoint = <&pmic_glink_hs_in>;
+		};
+	};
 };
 
 &gpu {
@@ -252,5 +286,10 @@
 
 &mdss_dsi0_phy {
 	vdds-supply = <&vreg_l5b>;
+	status = "okay";
+};
+
+&remoteproc_adsp {
+	firmware-name = "qcom/sm6450/motorola/cusco/adsp2.mdt";
 	status = "okay";
 };
