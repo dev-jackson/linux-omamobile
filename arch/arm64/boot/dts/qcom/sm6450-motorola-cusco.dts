@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Motorola Edge 50 Fusion (cusco), RAM-only first light: CPUs, timer, the
+ * bootloader's framebuffer and ramoops. Nothing here can reach the storage.
+ */
+
+/dts-v1/;
+
+#include "sm6450.dtsi"
+
+/ {
+	model = "Motorola Edge 50 Fusion";
+	compatible = "motorola,cusco", "qcom,sm6450";
+	chassis-type = "handset";
+	qcom,msm-id = <537 0x10000>;
+	qcom,board-id = <0x45 0x9000>;
+
+	chosen {
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		/* The bootloader's splash; text and colours are right on the phone */
+		framebuffer@b8000000 {
+			compatible = "simple-framebuffer";
+			reg = <0x0 0xb8000000 0x0 (1080 * 2400 * 4)>;
+			memory-region = <&splash_mem>;
+			width = <1080>;
+			height = <2400>;
+			stride = <(1080 * 4)>;
+			format = "a8r8g8b8";
+		};
+	};
+};
+
+&reserved_memory {
+	ramoops@ae000000 {
+		compatible = "ramoops";
+		reg = <0x0 0xae000000 0x0 0x60000>;
+		console-size = <0x40000>;
+		record-size = <0x20000>;
+		no-map;
+	};
+};
