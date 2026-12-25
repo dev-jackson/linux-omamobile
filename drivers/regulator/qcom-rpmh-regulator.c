@@ -1593,6 +1593,8 @@ static const struct rpmh_vreg_init_data pm6150l_vreg_data[] = {
 /* Only the rails that something uses */
 static const struct rpmh_vreg_init_data pm6450_vreg_data[] = {
 	RPMH_VREG("ldo5",   LDO,  5,  &pmic5_nldo,      NULL),
+	RPMH_VREG("ldo11",  LDO,  11, &pmic5_nldo,      NULL),
+	RPMH_VREG("ldo14",  LDO,  14, &pmic5_nldo,      NULL),
 	RPMH_VREG("ldo23",  LDO,  23, &pmic5_pldo,      NULL),
 	RPMH_VREG("ldo25",  LDO,  25, &pmic5_pldo,      NULL),
 	RPMH_VREG("ldo28",  LDO,  28, &pmic5_pldo,      NULL),
