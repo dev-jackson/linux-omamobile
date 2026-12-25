@@ -28,6 +28,11 @@ properties:
   reg:
     maxItems: 1
 
+  qcom,vib-max-microvolt:
+    description:
+      Highest voltage that the motor may be driven with. The default is the
+      maximum of the PMIC.
+
 required:
   - compatible
   - reg
