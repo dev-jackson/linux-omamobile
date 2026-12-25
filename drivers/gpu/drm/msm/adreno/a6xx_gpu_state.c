@@ -1660,6 +1660,10 @@ struct msm_gpu_state *a6xx_gpu_state_get(struct msm_gpu *gpu)
 	if (!adreno_gpu->funcs->gx_is_on(adreno_gpu))
 		return &a6xx_state->base;
 
+	/* The gen7_0_0 lists read BV and LPAC registers that A710 lacks */
+	if (adreno_is_a710(adreno_gpu))
+		return &a6xx_state->base;
+
 	/* Halt SQE first */
 	gpu_write(gpu, REG_A6XX_CP_SQE_CNTL, 3);
 

@@ -830,7 +830,7 @@ static int a6xx_hfi_send_bw_table(struct a6xx_gmu *gmu)
 		a690_build_bw_table(msg);
 	else if (adreno_is_a730(adreno_gpu))
 		a730_build_bw_table(msg);
-	else if (adreno_is_a740_family(adreno_gpu))
+	else if (adreno_is_a710(adreno_gpu) || adreno_is_a740_family(adreno_gpu))
 		a740_build_bw_table(msg);
 	else
 		a6xx_build_bw_table(msg);

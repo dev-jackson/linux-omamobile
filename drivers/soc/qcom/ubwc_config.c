@@ -62,6 +62,11 @@ static const struct qcom_ubwc_cfg_data ubwc_3_1_hbb16  = {
 	.highest_bank_bit = 16,
 };
 
+static const struct qcom_ubwc_cfg_data ubwc_4_0_hbb14 = {
+	.ubwc_enc_version = UBWC_4_0,
+	.highest_bank_bit = 14,
+};
+
 static const struct qcom_ubwc_cfg_data ubwc_4_0_hbb16 = {
 	.ubwc_enc_version = UBWC_4_0,
 	.highest_bank_bit = 16,
@@ -153,6 +158,7 @@ static const struct of_device_id qcom_ubwc_configs[] __maybe_unused = {
 	{ .compatible = "qcom,sm6150", .data = &ubwc_2_0_hbb14, },
 	{ .compatible = "qcom,sm6350", .data = &ubwc_2_0_hbb14, },
 	{ .compatible = "qcom,sm6375", .data = &ubwc_2_0_hbb14, },
+	{ .compatible = "qcom,sm6450", .data = &ubwc_4_0_hbb14, },
 	{ .compatible = "qcom,sm7125", .data = &ubwc_2_0_hbb14, },
 	{ .compatible = "qcom,sm7150", .data = &ubwc_2_0_hbb14, },
 	{ .compatible = "qcom,sm7225", .data = &ubwc_2_0_hbb14, },

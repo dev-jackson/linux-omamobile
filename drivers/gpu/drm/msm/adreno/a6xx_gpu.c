@@ -788,7 +788,11 @@ static void a6xx_set_ubwc_config(struct msm_gpu *gpu)
 		  min_acc_len_64b << 3 |
 		  hbb_lo << 1 | ubwc_mode);
 
-	if (adreno_is_a7xx(adreno_gpu)) {
+	if (adreno_is_a710(adreno_gpu)) {
+		/* A710 has no BV pipe, hence no aperture to select */
+		gpu_write(gpu, REG_A7XX_GRAS_NC_MODE_CNTL,
+			  FIELD_PREP(GENMASK(8, 5), hbb_lo));
+	} else if (adreno_is_a7xx(adreno_gpu)) {
 		for (u32 pipe_id = PIPE_BR; pipe_id <= PIPE_BV; pipe_id++) {
 			gpu_write(gpu, REG_A7XX_CP_APERTURE_CNTL_HOST,
 				  A7XX_CP_APERTURE_CNTL_HOST_PIPE(pipe_id));
@@ -1249,7 +1253,8 @@ static int hw_init(struct msm_gpu *gpu)
 
 	if (adreno_is_a610_family(adreno_gpu) ||
 	    adreno_is_a640_family(adreno_gpu) ||
-	    adreno_is_a650_family(adreno_gpu)) {
+	    adreno_is_a650_family(adreno_gpu) ||
+	    adreno_is_a710(adreno_gpu)) {
 		gpu_write(gpu, REG_A6XX_RBBM_GBIF_CLIENT_QOS_CNTL, 0x3);
 	} else if (adreno_is_a7xx(adreno_gpu)) {
 		gpu_write(gpu, REG_A6XX_RBBM_GBIF_CLIENT_QOS_CNTL, 0x2120212);
@@ -1278,6 +1283,7 @@ static int hw_init(struct msm_gpu *gpu)
 
 	if (!(adreno_is_a650_family(adreno_gpu) ||
 	      adreno_is_a702(adreno_gpu) ||
+	      adreno_is_a710(adreno_gpu) ||
 	      adreno_is_a730(adreno_gpu))) {
 		gmem_range_min = (adreno_is_a740_family(adreno_gpu) ||
 				  adreno_is_a722(adreno_gpu)) ? SZ_16M : SZ_1M;
@@ -1345,6 +1351,7 @@ static int hw_init(struct msm_gpu *gpu)
 
 	/* Enable fault detection */
 	if (adreno_is_a612(adreno_gpu) ||
+	    adreno_is_a710(adreno_gpu) ||
 	    adreno_is_a722(adreno_gpu) ||
 	    adreno_is_a730(adreno_gpu) ||
 	    adreno_is_a740_family(adreno_gpu))
@@ -1412,10 +1419,13 @@ static int hw_init(struct msm_gpu *gpu)
 		if (adreno_is_a7xx(adreno_gpu)) {
 			gpu_write(gpu, REG_A6XX_CP_APRIV_CNTL,
 				  A7XX_BR_APRIVMASK);
-			gpu_write(gpu, REG_A7XX_CP_BV_APRIV_CNTL,
-				  A7XX_APRIV_MASK);
-			gpu_write(gpu, REG_A7XX_CP_LPAC_APRIV_CNTL,
-				  A7XX_APRIV_MASK);
+			/* A710 has neither BV nor LPAC */
+			if (!adreno_is_a710(adreno_gpu)) {
+				gpu_write(gpu, REG_A7XX_CP_BV_APRIV_CNTL,
+					  A7XX_APRIV_MASK);
+				gpu_write(gpu, REG_A7XX_CP_LPAC_APRIV_CNTL,
+					  A7XX_APRIV_MASK);
+			}
 		} else
 			gpu_write(gpu, REG_A6XX_CP_APRIV_CNTL,
 				  BIT(6) | BIT(5) | BIT(3) | BIT(2) | BIT(1));
@@ -1464,7 +1474,7 @@ static int hw_init(struct msm_gpu *gpu)
 	}
 
 	/* ..which means "always" on A7xx, also for BV shadow */
-	if (adreno_is_a7xx(adreno_gpu)) {
+	if (adreno_is_a7xx(adreno_gpu) && !adreno_is_a710(adreno_gpu)) {
 		gpu_write64(gpu, REG_A7XX_CP_BV_RB_RPTR_ADDR,
 			    rbmemptr(gpu->rb[0], bv_rptr));
 	}
