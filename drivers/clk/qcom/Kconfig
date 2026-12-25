@@ -1556,6 +1556,17 @@ config SM_DISPCC_MILOS
 	  Say Y if you want to support display devices and functionality such as
 	  splash screen.
 
+config SM_DISPCC_6450
+	tristate "SM6450 Display Clock Controller"
+	depends on ARM64 || COMPILE_TEST
+	select SM_GCC_6450
+	select QCOM_GDSC
+	help
+	  Support for the display clock controller on Qualcomm SM6450 devices.
+	  Say Y if you want to support display devices and functionality such as
+	  splash screen, the panel and its backlight.
+	  This is needed by the MDSS driver.
+
 config SM_DISPCC_8450
 	tristate "SM8450 Display Clock Controller"
 	depends on ARM64 || COMPILE_TEST
