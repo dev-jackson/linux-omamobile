@@ -607,6 +607,23 @@
 				#size-cells = <0>;
 				status = "disabled";
 			};
+
+			uart11: serial@a94000 {
+				compatible = "qcom,geni-uart";
+				reg = <0x0 0x00a94000 0x0 0x4000>;
+				clocks = <&gcc GCC_QUPV3_WRAP1_S5_CLK>;
+				clock-names = "se";
+				interrupts-extended = <&intc GIC_SPI 358 IRQ_TYPE_LEVEL_HIGH>,
+						      <&tlmm 17 IRQ_TYPE_EDGE_FALLING>;
+				/* The config NoC is not described: vote the core only */
+				interconnects = <&clk_virt 1 0 &clk_virt 3 0>,
+						<&clk_virt 1 0 &clk_virt 3 0>;
+				interconnect-names = "qup-core", "qup-config";
+				pinctrl-0 = <&qup_uart11_default>;
+				pinctrl-1 = <&qup_uart11_sleep>;
+				pinctrl-names = "default", "sleep";
+				status = "disabled";
+			};
 		};
 
 		ufs_mem_hc: ufshc@1d84000 {
@@ -1115,6 +1132,66 @@
 			interrupt-controller;
 			#interrupt-cells = <2>;
 			gpio-ranges = <&tlmm 0 0 142>;
+
+			qup_uart11_default: qup-uart11-default-state {
+				cts-pins {
+					pins = "gpio14";
+					function = "qup1_se5_l0";
+					drive-strength = <2>;
+					bias-pull-down;
+				};
+
+				rts-pins {
+					pins = "gpio15";
+					function = "qup1_se5_l1";
+					drive-strength = <2>;
+					bias-disable;
+				};
+
+				tx-pins {
+					pins = "gpio16";
+					function = "qup1_se5_l2";
+					drive-strength = <2>;
+					bias-disable;
+				};
+
+				rx-pins {
+					pins = "gpio17";
+					function = "qup1_se5_l3";
+					drive-strength = <2>;
+					bias-pull-up;
+				};
+			};
+
+			qup_uart11_sleep: qup-uart11-sleep-state {
+				cts-pins {
+					pins = "gpio14";
+					function = "gpio";
+					drive-strength = <2>;
+					bias-pull-down;
+				};
+
+				rts-pins {
+					pins = "gpio15";
+					function = "gpio";
+					drive-strength = <2>;
+					bias-pull-down;
+				};
+
+				tx-pins {
+					pins = "gpio16";
+					function = "gpio";
+					drive-strength = <2>;
+					bias-pull-up;
+				};
+
+				rx-pins {
+					pins = "gpio17";
+					function = "gpio";
+					drive-strength = <2>;
+					bias-pull-up;
+				};
+			};
 
 			qup_spi9_default: qup-spi9-default-state {
 				miso-pins {
