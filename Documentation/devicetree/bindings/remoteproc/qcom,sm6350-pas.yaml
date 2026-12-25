@@ -20,6 +20,7 @@ properties:
       - qcom,sm6350-cdsp-pas
       - qcom,sm6350-mpss-pas
       - qcom,sm6450-adsp-pas
+      - qcom,sm6450-wpss-pas
 
   reg:
     maxItems: 1
