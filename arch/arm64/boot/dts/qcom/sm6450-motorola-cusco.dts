@@ -219,3 +219,7 @@
 	dr_mode = "peripheral";
 	status = "okay";
 };
+
+&gpu {
+	status = "okay";
+};
