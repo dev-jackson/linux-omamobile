@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/display/panel/motorola,cusco-tianma-vtdr6115.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: Tianma 1080x2400 AMOLED DSI panel with a VTDR6115
+
+maintainers:
+  - Jackson Sanchez <59906403+dev-jackson@users.noreply.github.com>
+
+description:
+  The panel of the Motorola Edge 50 Fusion, a Tianma AMOLED with a Visionox
+  VTDR6115 controller. It takes DSC 1.1 video over four DSI lanes.
+
+allOf:
+  - $ref: panel-common.yaml#
+
+properties:
+  compatible:
+    const: motorola,cusco-tianma-vtdr6115
+
+  reg:
+    maxItems: 1
+    description: DSI virtual channel
+
+  dvdd-supply:
+    description: 1.25 V core supply
+
+  vddio-supply:
+    description: 1.8 V I/O supply
+
+  vci-supply:
+    description: 3.0 V analog supply
+
+  port: true
+  reset-gpios: true
+
+required:
+  - compatible
+  - reg
+  - reset-gpios
+  - port
+
+additionalProperties: false
+
+examples:
+  - |
+    #include <dt-bindings/gpio/gpio.h>
+
+    dsi {
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        panel@0 {
+            compatible = "motorola,cusco-tianma-vtdr6115";
+            reg = <0>;
+
+            dvdd-supply = <&panel_dvdd>;
+            vddio-supply = <&panel_vddio>;
+            vci-supply = <&vreg_l4e>;
+
+            reset-gpios = <&tlmm 98 GPIO_ACTIVE_LOW>;
+
+            port {
+                panel_in: endpoint {
+                    remote-endpoint = <&mdss_dsi0_out>;
+                };
+            };
+        };
+    };
+...
