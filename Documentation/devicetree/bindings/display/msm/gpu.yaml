@@ -444,6 +444,7 @@ allOf:
               - qcom,adreno-663.0
               - qcom,adreno-680.1
               - qcom,adreno-690.0
+              - qcom,adreno-710.0
               - qcom,adreno-730.1
               - qcom,adreno-43020100
               - qcom,adreno-43030c00
