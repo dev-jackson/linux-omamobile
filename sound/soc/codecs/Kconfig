@@ -1335,6 +1335,15 @@ config SND_SOC_FRAMER
 	  To compile this driver as a module, choose M here: the module
 	  will be called snd-soc-framer.
 
+config SND_SOC_FS19XX
+	tristate "FourSemi FS19xx mono smart amplifier"
+	depends on I2C
+	select REGMAP_I2C
+	help
+	  Enable support for the FourSemi FS19xx mono speaker amplifier with
+	  device ID 0x29, found in the Motorola Edge 50 Fusion. It needs the
+	  speaker preset file of the device.
+
 config SND_SOC_FS_AMP_LIB
 	select CRC16
 	tristate
