@@ -36,6 +36,67 @@
 			format = "a8r8g8b8";
 		};
 	};
+
+	wcd9370: audio-codec {
+		compatible = "qcom,wcd9370-codec";
+		pinctrl-0 = <&wcd_default>;
+		pinctrl-names = "default";
+		reset-gpios = <&tlmm 102 GPIO_ACTIVE_LOW>;
+		vdd-buck-supply = <&vreg_l20b>;
+		vdd-rxtx-supply = <&vreg_l21b>;
+		vdd-px-supply = <&vreg_l21b>;
+		vdd-mic-bias-supply = <&vreg_bob>;
+		qcom,micbias1-microvolt = <2800000>;
+		qcom,micbias2-microvolt = <2800000>;
+		qcom,micbias3-microvolt = <2800000>;
+		qcom,micbias4-microvolt = <1800000>;
+		qcom,rx-device = <&wcd937x_rx>;
+		qcom,tx-device = <&wcd937x_tx>;
+		#sound-dai-cells = <1>;
+	};
+
+	sound {
+		compatible = "qcom,sm6450-sndcard";
+		model = "Motorola-cusco";
+		audio-routing = "AMIC1", "MIC BIAS1",
+				"AMIC3", "MIC BIAS3",
+				"TX SWR_INPUT0", "ADC1_OUTPUT",
+				"TX SWR_INPUT4", "ADC2_OUTPUT";
+		pinctrl-0 = <&lpi_i2s1_active>;
+		pinctrl-names = "default";
+
+		wcd-capture-dai-link {
+			link-name = "WCD Capture";
+
+			codec {
+				sound-dai = <&wcd9370 1>, <&swr2 0>, <&txmacro 0>;
+			};
+
+			cpu {
+				sound-dai = <&q6apmbedai TX_CODEC_DMA_TX_3>;
+			};
+
+			platform {
+				sound-dai = <&q6apm>;
+			};
+		};
+
+		speaker-dai-link {
+			link-name = "Speakers";
+
+			codec {
+				sound-dai = <&top_speaker>, <&bottom_speaker>;
+			};
+
+			cpu {
+				sound-dai = <&q6apmbedai LPI_MI2S_RX_0>;
+			};
+
+			platform {
+				sound-dai = <&q6apm>;
+			};
+		};
+	};
 };
 
 &reserved_memory {
@@ -275,6 +336,20 @@
 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
 		};
 
+		vreg_l20b: ldo20 {
+			regulator-name = "vreg_l20b";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <1800000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l21b: ldo21 {
+			regulator-name = "vreg_l21b";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <1800000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
 		vreg_l22b: ldo22 {
 			regulator-name = "vreg_l22b";
 			regulator-min-microvolt = <1800000>;
@@ -286,6 +361,14 @@
 	regulators-1 {
 		compatible = "qcom,pm6150l-rpmh-regulators";
 		qcom,pmic-id = "e";
+
+		/* Feeds other regulators too: never let the last consumer turn it off */
+		vreg_bob: bob {
+			regulator-name = "vreg_bob";
+			regulator-min-microvolt = <3296000>;
+			regulator-max-microvolt = <3320000>;
+			regulator-always-on;
+		};
 
 		vreg_l1e: ldo1 {
 			regulator-name = "vreg_l1e";
@@ -310,7 +393,71 @@
 	};
 };
 
+&gpi_dma0 {
+	status = "okay";
+};
+
 &gpi_dma1 {
+	status = "okay";
+};
+
+&i2c2 {
+	clock-frequency = <400000>;
+	status = "okay";
+
+	bottom_speaker: speaker@34 {
+		compatible = "foursemi,fs19xx";
+		reg = <0x34>;
+		firmware-name = "qcom/sm6450/Motorola/cusco/fs19xx.fsm";
+		sound-name-prefix = "Bottom";
+		#sound-dai-cells = <0>;
+		reset-gpios = <&tlmm 103 GPIO_ACTIVE_LOW>;
+	};
+
+	top_speaker: speaker@35 {
+		compatible = "foursemi,fs19xx";
+		reg = <0x35>;
+		firmware-name = "qcom/sm6450/Motorola/cusco/fs19xx.fsm";
+		sound-name-prefix = "Top";
+		#sound-dai-cells = <0>;
+		reset-gpios = <&tlmm 106 GPIO_ACTIVE_LOW>;
+	};
+};
+
+&lpass_tlmm {
+	lpi_i2s1_active: lpi-i2s1-active-state {
+		clk-pins {
+			pins = "gpio6";
+			function = "i2s1_clk";
+			drive-strength = <8>;
+			bias-disable;
+		};
+
+		ws-pins {
+			pins = "gpio7";
+			function = "i2s1_ws";
+			drive-strength = <8>;
+			bias-disable;
+		};
+
+		data-pins {
+			pins = "gpio8", "gpio9";
+			function = "i2s1_data";
+			drive-strength = <8>;
+			bias-disable;
+		};
+	};
+};
+
+&q6apmbedai {
+	dai@89 {
+		reg = <LPI_MI2S_RX_0>;
+		clocks = <&q6prmcc LPASS_CLK_ID_SPEAKER_I2S_IBIT LPASS_CLK_ATTRIBUTE_COUPLE_NO>;
+		clock-names = "bclk";
+	};
+};
+
+&qupv3_id_0 {
 	status = "okay";
 };
 
@@ -351,6 +498,13 @@
 		pins = "gpio131";
 		function = "gpio";
 		drive-strength = <8>;
+	};
+
+	wcd_default: wcd-default-state {
+		pins = "gpio102";
+		function = "gpio";
+		drive-strength = <16>;
+		bias-disable;
 	};
 };
 
@@ -442,4 +596,39 @@
 		vddch0-supply = <&vreg_l10e>;
 		max-speed = <3200000>;
 	};
+};
+
+&rxmacro {
+	status = "okay";
+};
+
+&swr1 {
+	status = "okay";
+
+	wcd937x_rx: codec@0,4 {
+		compatible = "sdw20217010a00";
+		reg = <0 4>;
+		qcom,rx-port-mapping = <1 2 3 4 5>;
+		qcom,rx-channel-mapping = /bits/ 8 <1 2 1 1 2 1 1 2>;
+	};
+};
+
+&swr2 {
+	status = "okay";
+
+	wcd937x_tx: codec@0,3 {
+		compatible = "sdw20217010a00";
+		reg = <0 3>;
+		/* ADC1 on channel 1 of port 1, ADC2 on channel 1 of port 2 */
+		qcom,tx-port-mapping = <1 2 2 3>;
+		qcom,tx-channel-mapping = /bits/ 8 <1 1 1 1 2 3 3 4 1 2 3 4>;
+	};
+};
+
+&txmacro {
+	status = "okay";
+};
+
+&vamacro {
+	status = "okay";
 };
